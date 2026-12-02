@@ -9,14 +9,16 @@
 #'   providing Bootstrap 5+ utility classes (e.g., `text-success`) here to
 #'   stylize the icon (but also note that those utility classes will only work
 #'   when Bootstrap 5+ is on the page).
-#' @param title If provided (highly recommended), `a11y` defaults to `"sem"`,
-#'   meaning the title is used for on-hover text and screen reader
-#'   announcements.
-#' @param a11y Cases that distinguish the role of the icon and inform which
-#'   accessibility attributes to be used. Icons can either be `"deco"`
-#'   (decorative, the default case), `"sem"` (semantic), `"none"` (no
-#'   accessibility features). The default, `"auto"`, resolves to `"sem"` if a
-#'   `title` is provided (and `"deco"` otherwise).
+#' @param title An optional accessible label and on-hover description for a
+#'   semantic icon. When `a11y = "auto"`, providing a non-empty `title`
+#'   resolves `a11y` to `"sem"`. Icons that accompany visible text or appear
+#'   inside an already-labeled control should generally remain decorative.
+#' @param a11y Determines how the icon is exposed to assistive technologies.
+#'   `"deco"` hides the icon from the accessibility tree, `"sem"` exposes the
+#'   icon as an image with an accessible name, and `"none"` adds no
+#'   accessibility attributes. The default, `"auto"`, resolves to `"sem"` when
+#'   a non-empty `title` is provided and `"deco"` otherwise. When `a11y = "none"`,
+#'   a provided `title` is still included as an SVG `<title>` element.
 #' @param ... additional CSS properties (e.g., `margin`, `position`, etc.)
 #'   placed on the `<svg>` tag.
 #'
@@ -42,9 +44,11 @@ bs_icon <- function(
   a11y = c("auto", "deco", "sem", "none"),
   ...
 ) {
-
   if (length(name) != 1) {
     rlang::abort("The number of icons specified in `name` must be 1.")
+  }
+  if (!is.null(title)) {
+    rlang::check_string(title)
   }
 
   name <- sub("\\s+", "-", tolower(name))
@@ -77,13 +81,18 @@ bs_icon <- function(
   a11y_attrs <- ""
 
   if (a11y == "auto") {
-    a11y <- if (is.null(title)) "deco" else "sem"
+    a11y <- if (is.null(title) || !nzchar(trimws(title))) "deco" else "sem"
   }
 
   if (a11y == "deco") {
-    a11y_attrs <- 'aria-hidden="true" role="img" '
+    a11y_attrs <- 'aria-hidden="true" focusable="false" '
   } else if (a11y == "sem") {
     title <- title %||% name
+    if (!nzchar(trimws(title))) {
+      rlang::abort(
+        "A semantic icon must have a non-empty accessible name."
+      )
+    }
     a11y_attrs <- sprintf(
       'aria-label="%s" role="img" ',
       htmlEscape(title, attribute = TRUE)

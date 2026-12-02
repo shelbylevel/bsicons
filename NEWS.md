@@ -2,6 +2,7 @@
 
 * Update icon update script to automatically fetch the latest release and refresh icon data.
 * Update icons from v1.11.1 to v1.13.1 (see [release notes](https://github.com/twbs/icons/releases/tag/v1.13.1)). (#17)
+* `bs_icon()` now renders decorative icons with `aria-hidden="true"` and `focusable="false"` instead of combining `aria-hidden="true"` with `role="img"`. Empty and whitespace-only titles are now treated as decorative when `a11y = "auto"`. (@shelbylevel, #20)
 
 # bsicons 0.1.2
 

@@ -19,12 +19,12 @@ Depends:
 Imports:
     cli,
     htmltools,
-    rlang,
+    rlang (>= 1.2.0),
     utils
 Suggests:
     bslib,
     processx,
-    testthat,
+    testthat (>= 3.0.3),
     webshot2,
     withr
 Config/testthat/edition: 3

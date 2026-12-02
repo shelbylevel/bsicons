@@ -26,15 +26,17 @@ providing Bootstrap 5+ utility classes (e.g., \code{text-success}) here to
 stylize the icon (but also note that those utility classes will only work
 when Bootstrap 5+ is on the page).}
 
-\item{title}{If provided (highly recommended), \code{a11y} defaults to \code{"sem"},
-meaning the title is used for on-hover text and screen reader
-announcements.}
+\item{title}{An optional accessible label and on-hover description for a
+semantic icon. When \code{a11y = "auto"}, providing a non-empty \code{title}
+resolves \code{a11y} to \code{"sem"}. Icons that accompany visible text or appear
+inside an already-labeled control should generally remain decorative.}
 
-\item{a11y}{Cases that distinguish the role of the icon and inform which
-accessibility attributes to be used. Icons can either be \code{"deco"}
-(decorative, the default case), \code{"sem"} (semantic), \code{"none"} (no
-accessibility features). The default, \code{"auto"}, resolves to \code{"sem"} if a
-\code{title} is provided (and \code{"deco"} otherwise).}
+\item{a11y}{Determines how the icon is exposed to assistive technologies.
+\code{"deco"} hides the icon from the accessibility tree, \code{"sem"} exposes the
+icon as an image with an accessible name, and \code{"none"} adds no
+accessibility attributes. The default, \code{"auto"}, resolves to \code{"sem"} when
+a non-empty \code{title} is provided and \code{"deco"} otherwise. When \code{a11y = "none"},
+a provided \code{title} is still included as an SVG \verb{<title>} element.}
 
 \item{...}{additional CSS properties (e.g., \code{margin}, \code{position}, etc.)
 placed on the \verb{<svg>} tag.}

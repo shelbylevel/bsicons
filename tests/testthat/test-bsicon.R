@@ -48,3 +48,147 @@ test_that("bs_icon() returns a SVG string and renders as HTML", {
     bs_icon("0-circle-fill", size = "5rem", class = "text-primary")
   )
 })
+
+icon_html <- function(...) {
+  as.character(bs_icon(...))
+}
+
+test_that("decorative icons are hidden from assistive technologies", {
+  icon <- icon_html("search", a11y = "deco")
+
+  expect_match(icon, 'aria-hidden="true"', fixed = TRUE)
+  expect_match(icon, 'focusable="false"', fixed = TRUE)
+
+  expect_no_match(icon, 'role="img"', fixed = TRUE)
+  expect_no_match(icon, "aria-label=", fixed = TRUE)
+})
+
+test_that("semantic icons have image semantics and an accessible name", {
+  icon <- icon_html(
+    "search",
+    title = "Search",
+    a11y = "sem"
+  )
+
+  expect_match(icon, 'role="img"', fixed = TRUE)
+  expect_match(icon, 'aria-label="Search"', fixed = TRUE)
+  expect_match(icon, "<title>Search</title>", fixed = TRUE)
+
+  expect_no_match(icon, 'aria-hidden="true"', fixed = TRUE)
+  expect_no_match(icon, 'focusable="false"', fixed = TRUE)
+})
+
+test_that("semantic icon accessible names are escaped", {
+  icon <- icon_html(
+    "search",
+    title = 'Search "records" & files',
+    a11y = "sem"
+  )
+
+  expect_match(
+    icon,
+    'aria-label="Search &quot;records&quot; &amp; files"',
+    fixed = TRUE
+  )
+
+  expect_match(
+    icon,
+    "<title>Search \"records\" &amp; files</title>",
+    fixed = TRUE
+  )
+})
+
+test_that("auto resolves to decorative without a non-empty title", {
+  icons <- list(
+    missing = icon_html("search"),
+    empty = icon_html("search", title = ""),
+    whitespace = icon_html("search", title = "  ")
+  )
+
+  for (icon in icons) {
+    expect_match(icon, 'aria-hidden="true"', fixed = TRUE)
+    expect_match(icon, 'focusable="false"', fixed = TRUE)
+
+    expect_no_match(icon, 'role="img"', fixed = TRUE)
+    expect_no_match(icon, "aria-label=", fixed = TRUE)
+  }
+})
+
+test_that("auto resolves to semantic with a non-empty title", {
+  icon <- icon_html(
+    "search",
+    title = "Search"
+  )
+
+  expect_match(icon, 'role="img"', fixed = TRUE)
+  expect_match(icon, 'aria-label="Search"', fixed = TRUE)
+  expect_match(icon, "<title>Search</title>", fixed = TRUE)
+
+  expect_no_match(icon, 'aria-hidden="true"', fixed = TRUE)
+})
+
+test_that("semantic icons require a non-empty accessible name", {
+  expect_error(
+    bs_icon("search", title = "", a11y = "sem"),
+    "A semantic icon must have a non-empty accessible name.",
+    fixed = TRUE
+  )
+
+  expect_error(
+    bs_icon("search", title = "  ", a11y = "sem"),
+    "A semantic icon must have a non-empty accessible name.",
+    fixed = TRUE
+  )
+})
+
+test_that("a11y none adds no accessibility attributes", {
+  icon <- icon_html(
+    "search",
+    title = "Search",
+    a11y = "none"
+  )
+
+  expect_match(icon, "<title>Search</title>", fixed = TRUE)
+
+  expect_no_match(icon, "aria-hidden=", fixed = TRUE)
+  expect_no_match(icon, "aria-label=", fixed = TRUE)
+  expect_no_match(icon, 'role="img"', fixed = TRUE)
+  expect_no_match(icon, "focusable=", fixed = TRUE)
+})
+
+test_that("title must be a single non-missing string or NULL", {
+  expect_no_error(bs_icon("search", title = NULL))
+  expect_no_error(bs_icon("search", title = "Search"))
+
+  expect_error(
+    bs_icon("search", title = NA_character_),
+    "`title` must be a single string",
+    fixed = TRUE
+  )
+
+  expect_error(
+    bs_icon("search", title = c("Search", "Find")),
+    "`title` must be a single string",
+    fixed = TRUE
+  )
+
+  expect_error(
+    bs_icon("search", title = 1),
+    "`title` must be a single string",
+    fixed = TRUE
+  )
+
+  expect_error(
+    bs_icon("search", title = TRUE),
+    "`title` must be a single string",
+    fixed = TRUE
+  )
+})
+
+test_that("semantic icons use the icon name when title is missing", {
+  icon <- icon_html("search", a11y = "sem")
+
+  expect_match(icon, 'role="img"', fixed = TRUE)
+  expect_match(icon, 'aria-label="search"', fixed = TRUE)
+  expect_no_match(icon, "<title>", fixed = TRUE)
+})
